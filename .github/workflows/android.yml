@@ -20,7 +20,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -30,6 +37,7 @@ jobs:
         run: |
           mkdir extracted
           ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          test -n "$ZIP"
           unzip -q "$ZIP" -d extracted
           cd extracted/Perekup_UA
           gradle assembleDebug
