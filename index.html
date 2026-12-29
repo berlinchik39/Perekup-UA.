@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b0e"><title>Перекуп UA</title>
+<style>
+:root{--bg:#090b0e;--panel:#12161b;--panel2:#191f26;--line:#29313a;--muted:#8d9aa7;--text:#f1f5f8;--green:#6ee7a0;--yellow:#f5c96a;--red:#ff7373}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:78px}
+header{position:sticky;top:0;z-index:4;background:#0c1014;border-bottom:1px solid var(--line);padding:12px 15px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:20px;font-weight:850;letter-spacing:.2px}.brand span{color:var(--green)}.cash{background:#18241f;border:1px solid #31513f;padding:8px 11px;border-radius:12px;font-weight:800;color:var(--green)}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{max-width:760px;margin:auto;padding:15px}.welcome{background:linear-gradient(135deg,#17251f,#12171d 65%);border:1px solid #294638;border-radius:18px;padding:16px;margin-bottom:15px}
+.welcome h2{margin:0 0 5px;font-size:19px}.welcome p{margin:0;color:#b7c5bd;font-size:13px;line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:4px;font-size:16px}
+h3{font-size:17px;margin:18px 0 10px}.filters{display:flex;gap:7px;overflow:auto;padding-bottom:8px}.chip,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit}.chip.active{border-color:var(--green);color:var(--green);background:#14231b}
+.listing{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;margin:9px 0}.phone{width:76px;min-width:76px;height:94px;border-radius:12px;background:linear-gradient(145deg,#303b47,#11161c);display:grid;place-items:center;font-size:34px;border:1px solid #3a4652}.details{min-width:0;flex:1}.details b{font-size:15px}.meta{color:var(--muted);font-size:12px;margin:4px 0}.price{font-size:17px;font-weight:850;color:var(--green)}.actions{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}.primary{background:var(--green);border-color:var(--green);color:#08110c;font-weight:800}.danger{color:var(--red)}button:disabled{opacity:.4}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#0d1116;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:5px 7px;display:grid;gap:3px;justify-items:center}nav button strong{font-size:19px}nav button.active{color:var(--green)}
+.empty{padding:25px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+.modal{position:fixed;inset:0;background:#000b;z-index:9;display:none;align-items:end;justify-content:center}.modal.show{display:flex}.sheet{background:#151b21;border:1px solid var(--line);border-radius:20px 20px 0 0;width:min(100%,650px);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}.sheet h2{margin:0 0 8px}.sheet p{color:#b2bec8;line-height:1.5}.sheet .actions button{flex:1}
+.toast{position:fixed;z-index:12;bottom:90px;left:50%;transform:translateX(-50%);background:#e9fff1;color:#102016;padding:10px 15px;border-radius:12px;font-weight:700;display:none;white-space:nowrap}
+input{background:#0c1116;color:white;border:1px solid var(--line);padding:10px;border-radius:10px;width:100%;font:inherit}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">ПЕРЕКУП <span>UA</span></div><div class="sub" id="day">День 1 · Вінниця</div></div><div class="cash" id="cash">₴ 25 000</div></div></header>
+<main id="app"></main>
+<nav id="nav">
+<button data-tab="market" class="active"><strong>⌕</strong>Ринок</button>
+<button data-tab="garage"><strong>▣</strong>Мої телефони</button>
+<button data-tab="tasks"><strong>✦</strong>Завдання</button>
+<button data-tab="profile"><strong>♙</strong>Профіль</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>'₴ '+Math.round(n).toLocaleString('uk-UA');
+const catalog=[
+['iPhone 11 128 ГБ','Apple','Добрий',6800,9300,'📱'],
+['Samsung Galaxy A54 128 ГБ','Samsung','Чудовий',5900,8200,'📱'],
+['iPhone 12 64 ГБ','Apple','Є подряпини',7900,11200,'📱'],
+['Xiaomi Redmi Note 12','Xiaomi','Добрий',3200,4700,'📱'],
+['Samsung Galaxy S21 FE','Samsung','Добрий',6500,9100,'📱'],
+['iPhone 13 128 ГБ','Apple','Чудовий',11900,15700,'📱'],
+['Google Pixel 7','Google','Є подряпини',7200,10500,'📱'],
+['iPhone XR 64 ГБ','Apple','Потребує ремонту',3600,6500,'📱'],
+['Samsung Galaxy S22','Samsung','Добрий',8500,11900,'📱']
+];
+let state=JSON.parse(localStorage.getItem('perekupUA')||'null')||{cash:25000,day:1,owned:[],sold:0,rep:0,tab:'market',seen:[],done:[]};
+let listings=[];
+function save(){localStorage.setItem('perekupUA',JSON.stringify(state));$('#cash').textContent=fmt(state.cash);$('#day').textContent=`День ${state.day} · Вінниця`}
+function gen(){listings=catalog.map((c,i)=>({id:state.day*100+i,...{name:c[0],brand:c[1],condition:c[2],price:Math.round(c[3]*(.88+Math.random()*.24)),market:c[4],emoji:c[5]},seller:['Олег','Андрій','Марина','Ірина','Дмитро','Влад'][i%6]})).sort(()=>Math.random()-.5)}
+function toast(t){let x=$('#toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',1800)}
+function modal(title,body,buttons){$('#sheet').innerHTML=`<h2>${title}</h2>${body}<div class="actions">${buttons}</div>`;$('#modal').classList.add('show')}
+function close(){ $('#modal').classList.remove('show') }
+$('#modal').onclick=e=>{if(e.target.id==='modal')close()};
+function buy(id){let p=listings.find(x=>x.id===id);if(!p)return;if(state.cash<p.price){toast('Недостатньо коштів');return}modal('Купівля телефону',`<p><b>${p.name}</b><br>Продавець: ${p.seller}<br>Стан: ${p.condition}<br>Ціна: <b>${fmt(p.price)}</b></p><p>Орієнтовна ціна перепродажу: ${fmt(p.market)}.</p>`, `<button onclick="close()">Назад</button><button class="primary" onclick="confirmBuy(${id})">Купити</button>`)}
+function confirmBuy(id){let p=listings.find(x=>x.id===id);if(!p||state.cash<p.price)return;state.cash-=p.price;state.owned.push({...p,paid:p.price,repair:false});state.rep++;save();close();render();toast('Телефон додано до складу')}
+function sell(id){let p=state.owned.find(x=>x.id===id);if(!p)return;let value=p.market+(p.repair?900:0);modal('Продати телефон',`<p><b>${p.name}</b><br>Покупець готовий запропонувати <b>${fmt(value)}</b>.</p><p>Ваш результат: <b style="color:var(--green)">${fmt(value-p.paid)}</b></p>`,`<button onclick="close()">Скасувати</button><button class="primary" onclick="confirmSell(${id},${value})">Продати</button>`)}
+function confirmSell(id,value){let i=state.owned.findIndex(x=>x.id===id);if(i<0)return;let p=state.owned.splice(i,1)[0];state.cash+=value;state.sold++;state.done.push('sale');save();close();render();toast(`Продано за ${fmt(value)}!`)}
+function repair(id){let p=state.owned.find(x=>x.id===id);if(!p||p.repair)return;let cost=1200;if(state.cash<cost){toast('Недостатньо коштів на ремонт');return}modal('Майстерня',`<p>Майстерня відновить стан телефону за <b>${fmt(cost)}</b>. Орієнтовна ціна продажу зросте.</p>`,`<button onclick="close()">Не зараз</button><button class="primary" onclick="confirmRepair(${id})">Полагодити</button>`)}
+function confirmRepair(id){let p=state.owned.find(x=>x.id===id);if(!p||state.cash<1200)return;state.cash-=1200;p.repair=true;p.condition='Відремонтований';save();close();render();toast('Телефон відремонтовано')}
+function render(){save();let tab=state.tab,app=$('#app');$('#nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+if(tab==='market'){app.innerHTML=`<section class="welcome"><h2>Твій бізнес починається тут</h2><p>Знаходь вигідні пропозиції, купуй смартфони нижче ринкової ціни та продавай із прибутком. Усі розрахунки — у гривнях.</p></section><div class="stats"><div class="stat"><small>Капітал</small><b>${fmt(state.cash)}</b></div><div class="stat"><small>Продано</small><b>${state.sold}</b></div><div class="stat"><small>Репутація</small><b>${state.rep}</b></div></div><h3>Оголошення дня</h3><div class="filters"><button class="chip active" onclick="filter('Усі',this)">Усі</button><button class="chip" onclick="filter('Apple',this)">Apple</button><button class="chip" onclick="filter('Samsung',this)">Samsung</button><button class="chip" onclick="filter('Xiaomi',this)">Xiaomi</button></div><div id="items">${cards(listings)}</div><button style="width:100%;margin-top:8px" onclick="nextDay()">Оновити ринок · новий день</button>`}
+else if(tab==='garage'){app.innerHTML=`<h3>Мої телефони</h3><p class="sub">Тут зберігаються всі придбані смартфони.</p>${state.owned.length?state.owned.map(p=>`<article class="listing"><div class="phone">📱</div><div class="details"><b>${p.name}</b><div class="meta">${p.condition} · Куплено за ${fmt(p.paid)}</div><div class="price">Ринок: ${fmt(p.market+(p.repair?900:0))}</div><div class="actions">${!p.repair?`<button onclick="repair(${p.id})">Ремонт · ₴1 200</button>`:''}<button class="primary" onclick="sell(${p.id})">Продати</button></div></div></article>`).join(''):`<div class="empty">Склад поки порожній.<br>Знайди перший телефон на ринку.</div>`}`}
+else if(tab==='tasks'){app.innerHTML=`<h3>Щоденні завдання</h3>${task('Купи свій перший телефон','Зроби першу покупку.',state.rep>0,500)}${task('Уклади першу угоду','Продай один телефон.',state.sold>0,900)}${task('Стань майстром','Відремонтуй телефон.',state.owned.some(p=>p.repair),700)}<div class="welcome"><h2>Порада дня</h2><p>Не поспішай із покупкою: порівнюй ціну продавця з ринковою вартістю та залишай гроші на ремонт.</p></div>`}
+else{app.innerHTML=`<h3>Підприємець</h3><div class="welcome"><h2>Перекуп UA</h2><p>Твоя мета — побудувати успішний бізнес із перепродажу смартфонів.</p></div><div class="stats"><div class="stat"><small>День</small><b>${state.day}</b></div><div class="stat"><small>Угоди</small><b>${state.sold}</b></div><div class="stat"><small>Репутація</small><b>${state.rep}</b></div></div><button onclick="resetGame()" class="danger">Скинути прогрес</button>`}}
+function cards(arr){return arr.map(p=>`<article class="listing"><div class="phone">${p.emoji}</div><div class="details"><b>${p.name}</b><div class="meta">${p.brand} · ${p.condition}<br>Продавець: ${p.seller}</div><div class="price">${fmt(p.price)}</div><div class="meta">Ринкова ціна: ${fmt(p.market)}</div><div class="actions"><button class="primary" onclick="buy(${p.id})">Домовитись / купити</button></div></div></article>`).join('')}
+function filter(brand,el){document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');$('#items').innerHTML=cards(brand==='Усі'?listings:listings.filter(p=>p.brand===brand))}
+function task(name,desc,done,reward){return `<article class="listing"><div class="phone">${done?'✓':'✦'}</div><div class="details"><b>${name}</b><div class="meta">${desc}</div><div class="price">${done?'Виконано':`Нагорода ${fmt(reward)}`}</div></div></article>`}
+function nextDay(){state.day++;gen();save();render();toast('Нові оголошення вже тут')}
+function resetGame(){modal('Скинути прогрес?',`<p>Усі покупки, гроші та досягнення буде скинуто.</p>`,`<button onclick="close()">Скасувати</button><button class="danger" onclick="localStorage.removeItem('perekupUA');location.reload()">Скинути</button>`)}
+$('#nav').onclick=e=>{let b=e.target.closest('button[data-tab]');if(!b)return;state.tab=b.dataset.tab;render()};
+gen();render();
+</script></body></html>
