@@ -1,0 +1,40 @@
+
+name: Build Perekup UA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          mkdir extracted
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          unzip -q "$ZIP" -d extracted
+          cd extracted/Perekup_UA
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Perekup-UA-APK
+          path: extracted/Perekup_UA/app/build/outputs/apk/debug/app-debug.apk
